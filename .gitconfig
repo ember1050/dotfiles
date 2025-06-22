@@ -1,0 +1,53 @@
+# global .gitconfig
+#
+# Emma's git configs
+
+[user]
+	name = Emma Pinnell
+[filter "lfs"]
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f
+ [alias]
+    co = checkout
+    cm = commit -m
+    br = branch
+
+     # A much nicer format for git log, defaults to 10 last commits
+    lg = "!f() { git log -n \"${1:-10}\" --graph --pretty=format:'%C(reset)%C(yellow)%h%C(reset) -%C(bold yellow)%d%C(reset) %s %C(green)(%cr) %C(cyan)<%an>%C(reset)'; }; f"
+    publish = "!git push -u origin $(git branch-name)"
+
+     # This is useful when working on a PR and you want to save your progress but you're not ready to do a new iteration. It will push it to a new branch.
+    push-wip = "!git wip | git push origin $(git branch-name):$(git branch-name)_wip"
+
+     # This will fetch the remote and reset your local branch to match it
+    pull-reset = "!git fetch && git reset --hard origin $(git branch-name)"
+    st = status -sb
+
+     # Force a prune regardless of default behavior
+    sync = "!git switch main && git pull --prune && git delete-merged-branches"
+    unstage = reset HEAD --
+    unstage-all = reset HEAD
+    delete-merged-br = !git branch --format '%(refname:short) %(upstream:track)' | awk '$2 == \"[gone]\" { print $1 }' | xargs -r git branch -D
+
+     # Does a commit of all modified tracked files with a "Work in progress", very good to constantly saving your work - Might look into automating a scheduled commit (e.g. e    very 15mins) if remote has a squash merge policy
+    wip = "!f() { git add . && git commit -m 'Work in progress'; }; f"
+ [diff]
+    tool = vscode
+ [difftool]
+    prompt = false
+ [difftool "vscode"]
+    cmd = code --reuse-window --wait --diff $LOCAL $REMOTE
+ [fetch]
+    prune = true
+ [merge]
+    tool = vscode
+ [mergetool "vscode"]
+    cmd = code --wait $MERGED
+ [pull]
+    rebase = true
+[credential]
+	helper = /usr/local/share/gcm-core/git-credential-manager
+[credential "https://dev.azure.com"]
+	useHttpPath = true
